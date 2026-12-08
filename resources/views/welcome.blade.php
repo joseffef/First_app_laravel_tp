@@ -14,8 +14,8 @@
             <tr>
                 <th scope="col">#</th>
                 <th scope="col">Title</th>
-                <th scope="col">Slug</th>
                 <th scope="col">Content</th>
+                <th scope="col">Slug</th>
                 <th scope="col">Actions</th>
             </tr>
         </thead>
@@ -24,8 +24,8 @@
                 <tr>
                     <th scope="row">{{ $post->id }}</th>
                     <td>{{ $post->titre }}</td>
-                    <td>{{ $post->slug }}</td>
                     <td>{{ Str::limit($post->contenu, 80) }}</td>
+                    <td><a href="{{ $post->visitUrl() }}">Visit</a></td>
                     <td>
                         <a href="{{ $post->editUrl() }}" class="btn btn-primary">
                             {{-- ton SVG pencil-square --}}

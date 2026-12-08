@@ -24,13 +24,12 @@ public function store(Request $request)
 {
     $data = $request->validate([
         'title'   => ['required', 'max:255'],
-        'slug'    => ['nullable', 'max:255'],
         'content' => ['required', 'min:5'],
     ]);
 
     Post::create([
         'titre'       => $data['title'],
-        'slug'        => Post::generateSlug($data['slug'] ?: $data['title']),
+        'slug'        => Post::generateSlug($data['title']),
         'contenu'     => $data['content'],
         'user_id'     => auth()->id(),
         'category_id' => null,
@@ -39,8 +38,13 @@ public function store(Request $request)
     return redirect()->route('welcome')->with('success', 'Post created successfully');
 }
 
+public function show(Post $post)
+{
+    return view('show', ['title' => $post->titre, 'post' => $post]);
+}
+
 public function edit(Post $post)
 {
-    return view('posts.edit', ['title' => 'Edit Post', 'post' => $post]);
+    return view('edit', ['title' => 'Edit Post', 'post' => $post]);
 }
 }

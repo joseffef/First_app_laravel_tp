@@ -39,6 +39,10 @@ class Post extends Model
     {
         return route('posts.edit', $this);
     }
+    public function visitUrl(): string
+{
+    return route('posts.show', $this);
+}
 
     // Les URL utilisent le slug au lieu de l'id
     public function getRouteKeyName(): string
