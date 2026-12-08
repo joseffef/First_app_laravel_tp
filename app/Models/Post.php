@@ -3,52 +3,64 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Casts\Attribute;
-
+use Illuminate\Support\Str;
 class Post extends Model
 {
-
-    use HasFactory, SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
         'user_id',
         'category_id',
         'titre',
         'contenu',
+        'slug',
     ];
 
-    // Un article appartient à un utilisateur
+    // Génère un slug unique à partir d'un titre : "Mon Premier Post" => "mon-premier-post"
+    public static function generateSlug(string $titre): string
+    {
+        $base = Str::slug($titre) ?: 'post';
+        $slug = $base;
+        $i = 2;
+
+        while (static::where('slug', $slug)->exists()) {
+            $slug = $base . '-' . $i++;   // mon-premier-post-2, -3, ...
+        }
+
+        return $slug;
+    }
+
+    // URL du bouton edit
+    public function editUrl(): string
+    {
+        return route('posts.edit', $this);
+    }
+
+    // Les URL utilisent le slug au lieu de l'id
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    // Un article appartient à une catégorie
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    // Un article possède plusieurs commentaires
     public function comments(): HasMany
     {
         return $this->hasMany(Comment::class);
     }
 
-    protected function url(): Attribute
-    {
-        return Attribute::make(
-            get: fn (mixed $value, array $attributes) =>
-                env('APP_URL') . '/Posts/show' . $attributes['slug'],
-        );
-    }
-
-    // Un article peut avoir plusieurs tags
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'post_tag')

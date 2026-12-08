@@ -1,32 +1,20 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Models\Post;
+use App\Http\Controllers\PostController;
 
-Route::get('/', function () {
-
-    return view('welcome', [
-        'title' => 'welcome',
-    ]);
-})-> name('welcome');
+Route::get('/', [PostController::class, 'index'])->name('welcome');
 
 Route::get('/about', function () {
-
-    return view('about', [
-        'title' => 'about',
-    ]);
-})-> name('about');
+    return view('about', ['title' => 'about']);
+})->name('about');
 
 Route::get('/contact', function () {
-
-    return view('contact', [
-        'title' => 'contact',
-    ]);
-})-> name('contact');
+    return view('contact', ['title' => 'contact']);
+})->name('contact');
 
 Route::get('/parametre', function () {
+    return view('parametre', ['title' => 'parametre']);
+})->name('parametre');
 
-    return view('parametre', [
-        'title' => 'parametre',
-    ]);
-})-> name('parametre');
+require __DIR__.'/posts.php';
